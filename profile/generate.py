@@ -1,0 +1,214 @@
+import datetime as dt
+from html import escape
+import json
+import os
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+from PIL import Image, ImageOps
+
+ROOT = Path(__file__).resolve().parents[1]
+API = "https://api.github.com"
+LOGIN = "ritheshntech-lang"
+TODAY = dt.datetime.now(dt.timezone.utc).date()
+TOKEN = os.getenv("GH_TOKEN")
+THEMES = {
+    "dark": ("#0d1117", "#30363d", "#e6edf3", "#9da7b3", "#161b22", ("#0e4429", "#006d32", "#26a641", "#39d353")),
+    "light": ("#ffffff", "#d0d7de", "#1f2328", "#424a53", "#eff2f5", ("#9be9a8", "#40c463", "#30a14e", "#216e39")),
+}
+FONT = dict(zip("RITESHN", (
+    "11110 10001 10001 11110 10100 10010 10001",
+    "11111 00100 00100 00100 00100 00100 11111",
+    "11111 00100 00100 00100 00100 00100 00100",
+    "11111 10000 10000 11110 10000 10000 11111",
+    "01111 10000 10000 01110 00001 00001 11110",
+    "10001 10001 10001 11111 10001 10001 10001",
+    "10001 11001 11001 10101 10011 10011 10001",
+)))
+
+
+def req(url, payload=None, *, auth=True):
+    headers = {"User-Agent": "Rithesh-Profile-Cards", "Accept": "application/vnd.github+json"}
+    if TOKEN and auth:
+        headers["Authorization"] = f"Bearer {TOKEN}"
+    if payload:
+        headers["Content-Type"] = "application/json"
+    with urlopen(Request(url, headers=headers, data=json.dumps(payload).encode() if payload else None), timeout=20) as response:
+        return response.read()
+
+
+def api(path):
+    return json.loads(req(API + path))
+
+
+def collect():
+    user = api(f"/users/{LOGIN}")
+    repos = []
+    for page in range(1, 11):
+        batch = api(f"/users/{LOGIN}/repos?per_page=100&type=owner&page={page}")
+        repos.extend(r for r in batch if not r["fork"] and r["name"].lower() != LOGIN)
+        if len(batch) < 100:
+            break
+    else:
+        raise ValueError("Repository pagination limit reached")
+    languages = {}
+    for repo in repos:
+        for language, count in api(f"/repos/{LOGIN}/{repo['name']}/languages").items():
+            languages[language] = languages.get(language, 0) + count
+    streak = None
+    if TOKEN:
+        query = """query($login:String!){ user(login:$login){ contributionsCollection {
+          totalCommitContributions totalPullRequestContributions totalIssueContributions
+          contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
+        } } }"""
+        try:
+            result = json.loads(req(API + "/graphql", {"query": query, "variables": {"login": LOGIN}}))
+            streak = result["data"]["user"]["contributionsCollection"]
+            assert streak["contributionCalendar"]["weeks"]
+        except (KeyError, TypeError, AssertionError, OSError) as e:
+            print("Calendar unavailable to the workflow credential:", type(e).__name__)
+    return user, repos, languages, streak
+
+
+def txt(x, y, value, color, size=17, weight=400):
+    return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}">{escape(str(value))}</text>'
+
+
+def square(x, y, size, color, delay=None):
+    loc = f'x="{x}" y="{y}" width="{size}" height="{size}" rx="{max(1, size//6)}" fill="{color}"'
+    if delay is None:
+        return f'<rect {loc}/>'
+    return f'<rect class="build" {loc} style="--start:{delay:.0f}ms"/>'
+
+
+def panel(view_h, theme, content, label):
+    bg, border, fg, muted, empty, colors = theme
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 {view_h}" role="img" aria-label="{escape(label)}">
+<style>text{{font-family:ui-monospace,Consolas,monospace}}
+.build{{animation:build 5.4s var(--start,0ms) infinite both}}
+@keyframes build{{0%,12%{{opacity:.22}} 23%,75%{{opacity:1}} 88%,100%{{opacity:.22}}}}
+@media(prefers-reduced-motion:reduce){{.build{{animation:none}}}}</style>
+<rect x=".5" y=".5" width="759" height="{view_h-1}" rx="14" fill="{bg}" stroke="{border}"/>
+{content}</svg>'''
+
+
+def render(theme, user, repos, languages, stats, avatar):
+    bg, border, fg, muted, empty, colors = theme
+    content = ''
+    for y in range(40):
+        for x in range(40):
+            color = '#%02x%02x%02x' % avatar.getpixel((x,y))
+            content += square(24 + x*4, 25 + y*4, 4, color, (x+y)*10)
+    for i, letter in enumerate("RITHESH N"):
+        for row, cells in enumerate(FONT.get(letter, "00000 "*7).split()):
+            for col, bit in enumerate(cells):
+                shade = colors[(i*7+row+col)%len(colors)] if bit == "1" else empty
+                content += square(220+i*56+col*9, 47+row*9, 8, shade, (i*13+row*4+col*2)*8 if bit=="1" else None)
+    content += txt(220, 139, "AI AUTOMATION / DEVOPS", fg, 21, 700)
+    content += txt(220, 165, f"@{LOGIN}", muted, 16)
+    yield "header", panel(210, theme, content, "Pixel portrait and contribution-square name")
+
+    content = txt(24, 34, "$ git log --oneline   /   ABOUT", fg, 18, 700)
+    content += f'<path d="M32 61v66" stroke="{colors[2]}" stroke-width="2"/>'
+    for i, sentence in enumerate(["Connect APIs and automate manual workflows", "Build support tools that cite evidence", "Test failure, retries, and recovery"]):
+        content += square(27, 58+i*32, 10, colors[2], i*120)
+        content += txt(50, 67+i*32, sentence, muted, 17)
+    yield "about", panel(156, theme, content, "Git log about me")
+
+    content = txt(24, 33, "ENGINEERING STACK", fg, 18, 700)
+    for i,(symbol,name) in enumerate([("n8n","Automation"),("PY","Python"),("API","FastAPI"),("SQL","Postgres"),("CTR","Docker"),("K8S","Kubernetes")]):
+        x=24+119*i
+        content += square(x, 50, 40, colors[2], i*130)
+        content += txt(x+5, 76, symbol, "#0d1117", 14, 700)
+        content += txt(x, 111, name, muted, 14)
+    yield "stack", panel(129, theme, content, "Engineering stack")
+
+    metrics = [("Repos",len(repos)),("Stars",sum(r["stargazers_count"] for r in repos))]
+    if stats:
+        metrics += [(name, stats[field]) for name,field in (
+            ("Commits","totalCommitContributions"),("PRs","totalPullRequestContributions"),("Issues","totalIssueContributions"))]
+    content = txt(24, 33, "PUBLIC GITHUB STATS", fg, 18, 700)
+    for i,(name,count) in enumerate(metrics):
+        x=24+i*142
+        content += txt(x, 68, f"{count:,}", fg, 24, 700) + txt(x, 93, name, muted, 15)
+        for j in range(8):
+            content += square(x+j*12, 107, 10, colors[2] if j < min(count,8) else empty, j*75 if j < min(count,8) else None)
+    content += txt(24, 144, f"Owned non-fork repos · contribution metrics (when available): last year · {TODAY}", muted, 12)
+    yield "stats", panel(162, theme, content, "Public GitHub repository and contribution stats")
+
+    ranked = sorted(languages.items(), key=lambda kv:(-kv[1],kv[0]))
+    groups=ranked[:4]
+    if len(ranked)>4:
+        groups.append(("Other", sum(c for _,c in ranked[4:])))
+    total=sum(c for _,c in groups)
+    palette = (*colors,"#6e40c9")
+    content=txt(24, 34, "LANGUAGES BY BYTES", fg, 18, 700)
+    if total:
+        exact=[100*c/total for _,c in groups]
+        rounded=[int(n) for n in exact]
+        for i in sorted(range(len(groups)),key=lambda i:exact[i]-rounded[i],reverse=True)[:100-sum(rounded)]:
+            rounded[i] += 1
+        tones=[i for i,count in enumerate(rounded) for _ in range(count)]
+        for k,color_i in enumerate(tones):
+            content += square(24+k%50*14, 54+k//50*14, 12, palette[color_i], k*8)
+        for i,((label,_),count) in enumerate(zip(groups,rounded)):
+            x=24+i*143
+            content+=square(x,96,10,palette[i])+txt(x+15,105,f"{label[:11]} {count}%",fg,12)
+    else:
+        content += txt(24, 83, "No language bytes found in the eligible public repos.", muted, 15)
+    content += txt(24, 133, "Each square is 1% (rounded). Owned, non-fork public repositories only.", muted, 12)
+    yield "languages",panel(151,theme,content,"Language breakdown in one hundred blocks")
+
+    content=txt(24,34,"CONTRIBUTION STREAK",fg,18,700)
+    if stats:
+        cal=stats["contributionCalendar"]
+        weeks=cal["weeks"]
+        all_days=[d for week in weeks for d in week["contributionDays"]]
+        all_days.sort(key=lambda d:d["date"])
+        best=run=0
+        previous=None
+        for day in all_days:
+            date=dt.date.fromisoformat(day["date"])
+            run=(run+1 if previous and (date-previous).days==1 else 1) if day["contributionCount"]>0 else 0
+            best=max(best,run)
+            previous=date
+        for ix,week in enumerate(weeks):
+            for d in week["contributionDays"]:
+                count=d["contributionCount"]
+                row=(dt.date.fromisoformat(d["date"]).weekday()+1)%7
+                content+=square(24+ix*13,50+row*12,10,colors[min(3,(count-1).bit_length())] if count else empty, ix*20 if count else None)
+        content+=txt(24,155,f"{cal['totalContributions']:,} contributions · longest streak {best} days · last year",muted,15)
+    else:
+        content+=txt(24,72,"Live streak not fetched. See the contribution graph on GitHub.",muted,15)
+    yield "streak",panel(172 if stats else 96,theme,content,"Contribution calendar and longest streak")
+
+    for slug,index,card_title,detail in (
+        ("whatsapp",1,"WhatsApp AI Assistant","Public n8n workflow · document Q&A"),
+        ("gateway",2,"Reliable Webhook Gateway","AI-assisted lab · retries and duplicate suppression"),
+        ("copilot",3,"Support Engineer Copilot","AI-assisted lab · retrieval with citations"),
+        ("release",4,"Secure Release Pipeline","AI-assisted lab · local release rehearsal"),
+    ):
+        c=txt(95,34,card_title,fg,19,700)+txt(95,59,detail,muted,14)
+        for k in range(16):
+            c += square(24+(k%4)*12,18+(k//4)*12,10,colors[(k+index)%4],k*45)
+        yield f"project-{slug}",panel(82,theme,c,card_title)
+
+    content=txt(24, 32, "$ git push origin main", fg, 16, 700)
+    for i in range(32):
+        content+=square(24+i*14,46,12,colors[i%len(colors)],i*30)
+    content+=txt(491, 57, "Everything up-to-date", muted, 14)
+    yield "footer",panel(82,theme,content,"Decorative Git push progress")
+
+
+def main():
+    user,repos,languages,stats=collect()
+    avatar=ImageOps.fit(Image.open(ROOT / "profile/avatar.jpg").convert("RGB"),(40,40), method=Image.Resampling.LANCZOS)
+    for name,theme in THEMES.items():
+        for card,svg in render(theme,user,repos,languages,stats,avatar):
+            path=ROOT / f"cards/{card}-{name}.svg"
+            path.write_text(svg+"\n",encoding="utf8")
+    print(f"Generated 22 SVGs. {len(repos)} eligible repos; calendar fetched: {bool(stats)}")
+
+
+if __name__ == "__main__":
+    main()
