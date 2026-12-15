@@ -1,11 +1,10 @@
+import base64
 import datetime as dt
 from html import escape
 import json
 import os
 from pathlib import Path
 from urllib.request import Request, urlopen
-
-from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.github.com"
@@ -16,17 +15,6 @@ THEMES = {
     "dark": ("#0d1117", "#30363d", "#e6edf3", "#9da7b3", "#161b22", ("#0e4429", "#006d32", "#26a641", "#39d353")),
     "light": ("#ffffff", "#d0d7de", "#1f2328", "#424a53", "#eff2f5", ("#9be9a8", "#40c463", "#30a14e", "#216e39")),
 }
-FONT = dict(zip("RITESHN", (
-    "11110 10001 10001 11110 10100 10010 10001",
-    "11111 00100 00100 00100 00100 00100 11111",
-    "11111 00100 00100 00100 00100 00100 00100",
-    "11111 10000 10000 11110 10000 10000 11111",
-    "01111 10000 10000 01110 00001 00001 11110",
-    "10001 10001 10001 11111 10001 10001 10001",
-    "10001 11001 11001 10101 10011 10011 10001",
-)))
-
-
 def req(url, payload=None, *, auth=True):
     headers = {"User-Agent": "Rithesh-Profile-Cards", "Accept": "application/vnd.github+json"}
     if TOKEN and auth:
@@ -94,19 +82,30 @@ def panel(view_h, theme, content, label):
 
 def render(theme, user, repos, languages, stats, avatar):
     bg, border, fg, muted, empty, colors = theme
-    content = ''
-    for y in range(40):
-        for x in range(40):
-            color = '#%02x%02x%02x' % avatar.getpixel((x,y))
-            content += square(24 + x*4, 25 + y*4, 4, color, (x+y)*10)
-    for i, letter in enumerate("RITHESH N"):
-        for row, cells in enumerate(FONT.get(letter, "00000 "*7).split()):
-            for col, bit in enumerate(cells):
-                shade = colors[(i*7+row+col)%len(colors)] if bit == "1" else empty
-                content += square(220+i*56+col*9, 47+row*9, 8, shade, (i*13+row*4+col*2)*8 if bit=="1" else None)
-    content += txt(220, 139, "AI AUTOMATION / DEVOPS", fg, 21, 700)
-    content += txt(220, 165, f"@{LOGIN}", muted, 16)
-    yield "header", panel(210, theme, content, "Pixel portrait and contribution-square name")
+    dark = bg == "#0d1117"
+    start, end, accent, line = (
+        ("#101926", "#17283a", "#6ee7c5", "#30485c") if dark else
+        ("#f9fafc", "#edf4f9", "#096a59", "#c4d5e1")
+    )
+    label = "Portrait of Rithesh N, AI automation and DevOps"
+    yield "header", f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="760" height="244" viewBox="0 0 760 244" role="img" aria-label="{label}">
+<defs>
+  <linearGradient id="bg"><stop stop-color="{start}"/><stop offset="1" stop-color="{end}"/></linearGradient>
+  <clipPath id="photo"><rect x="575" y="46" width="149" height="152" rx="19"/></clipPath>
+</defs>
+<rect x=".5" y=".5" width="759" height="243" rx="18" fill="url(#bg)" stroke="{line}"/>
+<path d="M505 19h170l25 24h42M540 222h170l17-16h15M540 19v30l-20 20v22M527 200h20" fill="none" stroke="{line}" stroke-width="1.4"/>
+<circle cx="535" cy="19" r="3" fill="{accent}"/>
+<circle cx="523" cy="200" r="3" fill="{accent}"/>
+<rect x="570" y="41" width="159" height="162" rx="24" fill="none" stroke="{accent}" stroke-width="1.4"/>
+<image x="575" y="46" width="149" height="152" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" xlink:href="data:image/jpeg;base64,{avatar}"/>
+<path d="M37 54h22" stroke="{accent}" stroke-width="2.5" stroke-linecap="round"/>
+<g font-family="Arial, sans-serif">
+  <text x="69" y="59" font-size="16" font-weight="700" letter-spacing="2" fill="{accent}">ENGINEERING PORTFOLIO</text>
+  <text x="34" y="127" font-size="65" font-weight="700" letter-spacing="-2" fill="{fg}">Rithesh N</text>
+  <text x="37" y="166" font-size="24" font-weight="600" fill="{fg}">AI Automation &amp; DevOps</text>
+  <text x="37" y="201" font-size="19" fill="{muted}">Backend integrations · RAG · Reliable delivery</text>
+</g></svg>'''
 
     content = txt(24, 34, "$ git log --oneline   /   ABOUT", fg, 18, 700)
     content += f'<path d="M32 61v66" stroke="{colors[2]}" stroke-width="2"/>'
@@ -216,7 +215,7 @@ def render(theme, user, repos, languages, stats, avatar):
 
 def main():
     user,repos,languages,stats=collect()
-    avatar=ImageOps.fit(Image.open(ROOT / "profile/avatar.jpg").convert("RGB"),(40,40), method=Image.Resampling.LANCZOS)
+    avatar=base64.b64encode((ROOT / "profile/avatar.jpg").read_bytes()).decode("ascii")
     for name,theme in THEMES.items():
         for card,svg in render(theme,user,repos,languages,stats,avatar):
             path=ROOT / f"cards/{card}-{name}.svg"

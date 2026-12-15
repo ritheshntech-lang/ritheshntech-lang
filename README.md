@@ -5,7 +5,7 @@
 <p align="center">
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="cards/header-dark.svg">
-<img src="cards/header-light.svg" alt="Rithesh N as an animated contribution grid" width="760">
+<img src="cards/header-light.svg" alt="Portrait of Rithesh N, AI automation and DevOps" width="760">
 </picture>
 </p>
 
