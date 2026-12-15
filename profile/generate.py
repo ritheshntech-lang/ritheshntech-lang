@@ -182,16 +182,30 @@ def render(theme, user, repos, languages, stats, avatar):
         content+=txt(24,72,"Live streak not fetched. See the contribution graph on GitHub.",muted,15)
     yield "streak",panel(172 if stats else 96,theme,content,"Contribution calendar and longest streak")
 
-    for slug,index,card_title,detail in (
-        ("whatsapp",1,"WhatsApp AI Assistant","Public n8n workflow · document Q&A"),
-        ("gateway",2,"Reliable Webhook Gateway","AI-assisted lab · retries and duplicate suppression"),
-        ("copilot",3,"Support Engineer Copilot","AI-assisted lab · retrieval with citations"),
-        ("release",4,"Secure Release Pipeline","AI-assisted lab · local release rehearsal"),
-    ):
-        c=txt(95,34,card_title,fg,19,700)+txt(95,59,detail,muted,14)
+    # Accent pairs keep the small category labels readable on both GitHub themes.
+    dark = bg == "#0d1117"
+    accents = (
+        ("#56d364", "#176b38"), ("#79c0ff", "#195da5"),
+        ("#d2a8ff", "#7344a2"), ("#f2cc60", "#835600"),
+    )
+    for i, (slug, card_title, category, detail) in enumerate((
+        ("whatsapp", "WhatsApp AI Assistant", "01 / AUTOMATION", "WhatsApp, n8n and Google Docs"),
+        ("gateway", "Reliable Webhook Gateway", "02 / BACKEND", "Duplicate events and outage recovery"),
+        ("copilot", "Support Engineer Copilot", "03 / APPLIED AI", "Runbook citations and evidence-based handoff"),
+        ("release", "Secure Release Pipeline", "04 / DEVOPS", "Local release gates and recovery rehearsal"),
+    )):
+        accent = accents[i][0 if dark else 1]
+        layout = f'<rect x="1" y="17" width="4" height="106" rx="2" fill="{accent}"/>'
+        layout += f'<rect x="23" y="28" width="78" height="78" rx="12" fill="{empty}"/>'
         for k in range(16):
-            c += square(24+(k%4)*12,18+(k//4)*12,10,colors[(k+index)%4],k*45)
-        yield f"project-{slug}",panel(82,theme,c,card_title)
+            color = accent if (k*3+i)%7 < 5 else border
+            layout += square(34+(k%4)*14, 39+(k//4)*14, 11, color, k*40 if color==accent else None)
+        layout += txt(124, 35, category, accent, 16, 700)
+        layout += txt(124, 72, card_title, fg, 28, 700)
+        layout += txt(124, 105, detail, muted, 20)
+        layout += f'<path d="M710 69h16m-7-7 7 7-7 7" fill="none" stroke="{accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+        card = panel(138, theme, layout, card_title)
+        yield f"project-{slug}",card.replace("infinite both", "1 both").replace("88%,100%{opacity:.22}", "88%,100%{opacity:1}")
 
     content=txt(24, 32, "$ git push origin main", fg, 16, 700)
     for i in range(32):
