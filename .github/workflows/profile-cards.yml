@@ -4,24 +4,33 @@ on:
     - cron: '17 5 * * *'
   workflow_dispatch:
 permissions:
-  contents: write
-concurrency: profile-cards
+  contents: read
+concurrency:
+  group: public-profile-stats
+  cancel-in-progress: false
 jobs:
   cards:
     if: github.repository == 'ritheshntech-lang/ritheshntech-lang' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r profile/requirements.txt
-      - run: python profile/generate.py
+      - name: Test validators and renderer
+        run: python -B -m unittest discover -s profile -p 'test_*.py'
+      - name: Refresh public data
+        run: python -B profile/generate.py
         env:
           GH_TOKEN: ${{ github.token }}
-      - name: Commit updated cards if changed
+      - name: Validate profile links and SVGs
+        run: python -B profile/check.py
+      - name: Commit changed stats only
         run: |
-          git add cards/
+          git add -- cards/stats-*.svg cards/languages-*.svg cards/streak-*.svg
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh public profile cards"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh public profile stats"
           git push origin HEAD:main
