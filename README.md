@@ -11,6 +11,8 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
+[Latest lab: permission-aware retrieval](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/retrieval-permissions.md) · A synthetic exercise in filtering documents before they reach a copilot.
+
 ## Selected work
 
 Start with the **Webhook Gateway** if you want to see failure recovery, or the **Support Engineer Copilot** if you want to see how I evaluate an AI system. The WhatsApp export is separate from these AI-assisted labs.
