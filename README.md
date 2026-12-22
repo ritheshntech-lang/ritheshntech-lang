@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: permission-aware retrieval](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/retrieval-permissions.md) · A synthetic exercise in filtering documents before they reach a copilot.
+[Latest lab: tracing retrieval failures](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/retrieval-evaluation-near-misses.md) · A local synthetic check shows why the evidence gate can reject a supported question and accept an unsupported one.
 
 ## Selected work
 
@@ -32,7 +32,7 @@ Start with the **Webhook Gateway** if you want to see failure recovery, or the *
 
 - **For support teams:** Find the right runbook without guessing when the documentation is incomplete.
 - **How it works:** FastAPI, pgvector, and LangGraph compare vector and hybrid retrieval, then return a cited excerpt or a handoff state.
-- **Verified in an AI-assisted lab:** On a 22-question synthetic development set, the hybrid version made 22 correct answer-or-handoff decisions versus 20 for the baseline. The gain came from the answer decision, not better top-ranked retrieval. No real support tickets are created.
+- **Verified in an AI-assisted lab:** On a 22-question synthetic development set, the hybrid version made 22 correct answer-or-handoff decisions versus 20 for the baseline. The gain came from the answer decision, not better top-ranked retrieval. A separate 20-question synthetic check then exposed weaker results on paraphrases and near misses. No real support tickets are created.
 - [Code and evaluation](https://github.com/ritheshntech-lang/RITHESH/tree/main/portfolio-builds/support-copilot)
 
 ### 03 / WhatsApp AI Assistant
