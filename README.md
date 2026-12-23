@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: testing the Copilot HTTP access boundary](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/support-copilot-http-scope.md) · A synthetic localhost test checked 252 HTTP responses without out-of-scope citations or passages; not production authentication.
+[Latest lab: safe LLM gateway validation errors](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/llm-gateway-safe-errors.md) · Nine local synthetic tests passed; generic validation errors, zero provider calls for invalid input and allowlisted application logs. No live provider or production security claim.
 
 ## Selected work
 
