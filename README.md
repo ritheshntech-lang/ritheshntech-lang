@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: safe LLM gateway validation errors](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/llm-gateway-safe-errors.md) · Nine local synthetic tests passed; generic validation errors, zero provider calls for invalid input and allowlisted application logs. No live provider or production security claim.
+[Latest lab: synthetic incident triage input integrity](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/incident-triage-input-integrity.md) · Ten local synthetic tests passed, including 120 event-order permutations; exact duplicates collapse and conflicting or invalid records fail closed. No live telemetry or production security claim.
 
 ## Selected work
 
