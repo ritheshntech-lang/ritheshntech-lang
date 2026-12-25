@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: synthetic incident triage input integrity](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/incident-triage-input-integrity.md) · Ten local synthetic tests passed, including 120 event-order permutations; exact duplicates collapse and conflicting or invalid records fail closed. No live telemetry or production security claim.
+[Latest lab: persistent diagnostic review budget](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/persistent-review-budget.md) · 19 local synthetic tests passed; exact replay preserves one receipt after reopening, concurrent requests accept only one final slot, and failed transactions roll back. No real remediation, production authentication or LangGraph integration.
 
 ## Selected work
 
