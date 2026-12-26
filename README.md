@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: persistent diagnostic review budget](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/persistent-review-budget.md) · 19 local synthetic tests passed; exact replay preserves one receipt after reopening, concurrent requests accept only one final slot, and failed transactions roll back. No real remediation, production authentication or LangGraph integration.
+[Latest lab: webhook telemetry reconciliation](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/aiops/webhook-telemetry-reconciliation.md) · 16 local SQLite tests passed: unique job counts survive duplicate/retry and reopening; a simulated missing failure triggers investigation after lag. No live collector or production CRM tested.
 
 ## Selected work
 
