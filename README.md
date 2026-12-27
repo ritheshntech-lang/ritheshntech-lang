@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: webhook telemetry reconciliation](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/aiops/webhook-telemetry-reconciliation.md) · 16 local SQLite tests passed: unique job counts survive duplicate/retry and reopening; a simulated missing failure triggers investigation after lag. No live collector or production CRM tested.
+[Latest lab: MCP session ownership policy](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/mcp-session-policy.md) · 18 local synthetic tests passed: a separate policy fixture checks principal, session ownership and version scope before lookup. Original MCP stdio unchanged; no transport authentication or live integration tested.
 
 ## Selected work
 
