@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: MCP session ownership policy](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/mcp-session-policy.md) · 18 local synthetic tests passed: a separate policy fixture checks principal, session ownership and version scope before lookup. Original MCP stdio unchanged; no transport authentication or live integration tested.
+[Latest lab: offline sender outbox](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/aiops/offline-sender-outbox.md) · 22 local synthetic tests passed: offline capture survives process exit, two sender attempts produce one mock CRM record after a lost gateway acknowledgment. ACK is not CRM delivery; no real mobile, network or CRM deployment tested.
 
 ## Selected work
 
