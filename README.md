@@ -11,7 +11,7 @@ I work with APIs, webhooks, and business tools. My focus is applied AI, backend 
   <img src="cards/header-light.svg" width="760" alt="Rithesh N’s original portrait beside the words: From first answer to reliable delivery">
 </picture>
 
-[Latest lab: offline sender outbox](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/aiops/offline-sender-outbox.md) · 22 local synthetic tests passed: offline capture survives process exit, two sender attempts produce one mock CRM record after a lost gateway acknowledgment. ACK is not CRM delivery; no real mobile, network or CRM deployment tested.
+[Latest lab: task-scoped tool authorization rehearsal](https://github.com/ritheshntech-lang/ai-security-ops-journal/blob/main/labs/ai-security/task-scoped-ticket-policy.md) · 33 local tests passed (15 new); the synthetic demo allowed one ticket read, blocked all writes and left ticket state unchanged. No actual MCP authorization, real ticket connector or production security claim.
 
 ## Selected work
 
